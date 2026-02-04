@@ -1,0 +1,92 @@
+﻿{% extends "base.html" %}
+
+{% block sidebar %}
+<div class="sidebar-section">
+  <div class="sidebar-title">System Status</div>
+  <div class="sidebar-subtitle">Model Reference</div>
+
+  <div class="status-block">
+    <div class="status-label">Active Model</div>
+    <div class="status-value">{{ model.name }}</div>
+  </div>
+  <div class="status-block">
+    <div class="status-label">Drug Class</div>
+    <div class="status-value">{{ model.drug_class }}</div>
+  </div>
+  <div class="status-block">
+    <div class="status-label">Forecast Horizon</div>
+    <div class="status-value">{{ model.horizon }}</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Concept Drift Detection (ADWIN)</h1>
+    <p class="muted">
+      Drug: {{ summary.drug }}
+      <span class="divider-dot">&#183;</span>
+      Horizon: {{ summary.horizon }}
+      <span class="divider-dot">&#183;</span>
+      ADWIN delta={{ summary.delta }}
+      <span class="divider-dot">&#183;</span>
+      Window: {{ summary.window }}
+    </p>
+  </div>
+  <div class="chip-group">
+    <span class="chip">Error Magnitude</span>
+    <span class="chip chip-warn">Drift Marker</span>
+  </div>
+</section>
+
+<section class="card chart-card">
+  <div class="chart-header">
+    <div class="chart-legend" id="driftLegend" aria-hidden="true"></div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="driftChart"></canvas>
+  </div>
+</section>
+
+<section class="card table-card">
+  <div class="table-title">Drift Points Table</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Error Magnitude</th>
+          <th>Delta Threshold</th>
+          <th>Drug Class</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in drift_table %}
+        <tr>
+          <td>{{ row.date }}</td>
+          <td>{{ row.error }}</td>
+          <td>{{ row.delta }}</td>
+          <td>{{ row.drug }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card recommendation">
+  <div class="recommend-icon">&#10003;</div>
+  <div>
+    <div class="recommend-title">{{ recommendation.title }}</div>
+    <div class="recommend-text">{{ recommendation.detail }}</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  window.DRIFT_DATA = {{ chart | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/drift.js') }}"></script>
+{% endblock %}

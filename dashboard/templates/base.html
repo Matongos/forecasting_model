@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page_title or "PharmaFlow Predict" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body class="page-{{ active_page }}">
+  <header class="topbar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Logo" class="brand-logo" />
+      <div>
+        <div class="brand-title">PharmaFlow Predict</div>
+        <div class="brand-subtitle">Hospital medicine demand intelligence</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn" type="button">Help</button>
+      <img src="{{ url_for('static', filename='img/avatar.svg') }}" alt="User" class="avatar" />
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-eyebrow">Navigation</div>
+        <a class="nav-item {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" />
+            </svg>
+          </span>
+          Dashboard
+        </a>
+        <a class="nav-item {% if active_page == 'reports' %}active{% endif %}" href="{{ url_for('reports') }}">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 2h9l5 5v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5" />
+              <path d="M8 12h8M8 16h8M8 20h5" />
+            </svg>
+          </span>
+          Reports
+        </a>
+        <a class="nav-item {% if active_page == 'drift' %}active{% endif %}" href="{{ url_for('drift') }}">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9" />
+              <path d="M3 3v6h6" />
+              <path d="M8 12h8M8 16h5" />
+            </svg>
+          </span>
+          Drift Monitoring
+        </a>
+      </div>
+
+      {% block sidebar %}{% endblock %}
+    </aside>
+
+    <main class="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

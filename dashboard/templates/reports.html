@@ -1,0 +1,84 @@
+﻿{% extends "base.html" %}
+
+{% block sidebar %}
+<div class="sidebar-section">
+  <div class="sidebar-title">Report Filters</div>
+  <div class="sidebar-subtitle">Quick options</div>
+
+  <div class="form-group">
+    <label class="form-label">Time Range</label>
+    <select class="form-select">
+      <option selected>Last 30 days</option>
+      <option>Last 90 days</option>
+      <option>Year to date</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Model</label>
+    <select class="form-select">
+      <option selected>Hybrid</option>
+      <option>LSTM</option>
+      <option>XGBoost</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="checkbox" checked />
+      <span>Include drift notes</span>
+    </label>
+  </div>
+</div>
+
+<div class="sidebar-section">
+  <button class="primary-btn" type="button">Generate Report</button>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Operational Reports</h1>
+    <p class="muted">Summary of recent forecast runs and inventory signals.</p>
+  </div>
+</section>
+
+<section class="stats-grid">
+  {% for card in summary_cards %}
+  <div class="card stat-card kpi-card kpi-{{ loop.index }}">
+    <div class="stat-title">{{ card.title }}</div>
+    <div class="stat-value">{{ card.value }}</div>
+    <div class="stat-note">{{ card.note }}</div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card table-card">
+  <div class="table-title">Recent Forecast Runs</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Model</th>
+          <th>Horizon</th>
+          <th>WAPE</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in run_table %}
+        <tr>
+          <td>{{ row.date }}</td>
+          <td>{{ row.model }}</td>
+          <td>{{ row.horizon }}</td>
+          <td>{{ row.wape }}</td>
+          <td><span class="pill">{{ row.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

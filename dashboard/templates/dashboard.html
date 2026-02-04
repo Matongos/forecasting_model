@@ -1,0 +1,213 @@
+﻿{% extends "base.html" %}
+
+{% block sidebar %}
+<div class="sidebar-section">
+  <div class="sidebar-title">Forecast Parameters</div>
+  <div class="sidebar-subtitle">Configuration</div>
+
+  <div class="form-group">
+    <div class="label-row">
+      <span class="label-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 14a4 4 0 0 1 0-6l4-4a4 4 0 1 1 6 6l-4 4a4 4 0 0 1-6 0z" />
+          <path d="M9 9l6 6" />
+        </svg>
+      </span>
+      <label class="form-label">Drug Selector</label>
+    </div>
+    <select class="form-select" id="drugSelect">
+      {% for drug in selections.drug_options %}
+      <option {% if drug == selections.selected_drug %}selected{% endif %}>{{ drug }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <div class="label-row">
+      <span class="label-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="17" rx="3" />
+          <path d="M8 2v4M16 2v4M3 9h18" />
+        </svg>
+      </span>
+      <label class="form-label">Forecast Horizon</label>
+    </div>
+    <select class="form-select" id="horizonSelect">
+      {% for horizon in selections.horizon_options %}
+      <option {% if horizon == selections.selected_horizon %}selected{% endif %}>{{ horizon }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <div class="label-row">
+      <span class="label-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="6" cy="6" r="3" />
+          <circle cx="18" cy="6" r="3" />
+          <circle cx="12" cy="18" r="3" />
+          <path d="M8.5 7.5l3 7M15.5 7.5l-3 7M9 6h6" />
+        </svg>
+      </span>
+      <label class="form-label">Model Selector</label>
+    </div>
+    <div class="model-list">
+      {% for model in selections.model_options %}
+      <label class="model-pill {% if model == selections.selected_model %}active{% endif %}">
+        <span class="model-icon" aria-hidden="true">
+          {% if model == "Hybrid Model" %}
+          <svg viewBox="0 0 24 24">
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="6" r="3" />
+            <circle cx="18" cy="18" r="3" />
+            <path d="M8.5 11l6-4M8.5 13l6 4" />
+          </svg>
+          {% elif model == "XGBoost" %}
+          <svg viewBox="0 0 24 24">
+            <path d="M4 16l5-5 4 3 7-7" />
+            <path d="M20 7v5h-5" />
+          </svg>
+          {% else %}
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+            <path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+          </svg>
+          {% endif %}
+        </span>
+        <span class="model-text">{{ model }}</span>
+        <span class="model-meta">
+          {% if model == selections.selected_model %}
+          <span class="model-tag">Primary</span>
+          {% endif %}
+          <input
+            class="model-toggle"
+            type="checkbox"
+            data-model="{{ model }}"
+            {% if model == "Hybrid Model" %}
+            checked
+            disabled
+            {% else %}
+            checked
+            {% endif %}
+          />
+        </span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="checkbox">
+      <input type="checkbox" id="baselineToggle" checked />
+      <span>Show baseline models</span>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" id="backtestToggle" />
+      <span>Show backtest predictions</span>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" id="driftToggle" checked />
+      <span>Show drift markers</span>
+    </label>
+  </div>
+</div>
+
+<div class="sidebar-section">
+  <button class="primary-btn" type="button">Run Forecast</button>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div>
+    <h1>Forecast vs Actual Demand</h1>
+    <p class="muted">
+      History: <span id="historyWindow">{{ meta.history_window }}</span>
+      <span class="divider-dot">&#183;</span>
+      Forecast: <span id="forecastWindow">{{ selections.selected_horizon }}</span>
+      <span class="divider-dot">&#183;</span>
+      Updated: <span id="updatedDate">{{ meta.updated_date }}</span>
+    </p>
+  </div>
+  <div class="chip-group">
+    <span class="chip">Actual Demand</span>
+    <span class="chip chip-accent">Predicted Demand</span>
+    <span class="chip chip-soft">95% CI</span>
+  </div>
+</section>
+
+<section class="card chart-card">
+  <div class="chart-header">
+    <div class="chart-legend" id="chartLegend" aria-hidden="true"></div>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="forecastChart"></canvas>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <div class="card stat-card">
+    <div class="stat-head">
+      <div class="stat-title">WAPE</div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 3" />
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ metrics.wape }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-head">
+      <div class="stat-title">MAE</div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 17V9M12 17V5M18 17v-7" />
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ metrics.mae }}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-head">
+      <div class="stat-title">RMSE</div>
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 16l5-5 4 3 7-7" />
+          <path d="M20 7v5h-5" />
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ metrics.rmse }}</div>
+  </div>
+  <div class="card stat-card stat-status">
+    <div class="stat-head">
+      <div class="stat-title">Drift Status</div>
+      <div class="stat-icon stat-icon-success" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M7 12l3 3 7-7" />
+          <circle cx="12" cy="12" r="9" />
+        </svg>
+      </div>
+    </div>
+    <div class="stat-value success">{{ metrics.drift_status }}</div>
+    <div class="stat-note">{{ metrics.drift_detail }}</div>
+  </div>
+</section>
+
+<section class="action-bar">
+  <a class="secondary-btn" href="{{ url_for('download_predictions') }}">Predictions CSV</a>
+  <a class="secondary-btn" href="{{ url_for('download_metrics') }}">Metrics CSV</a>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  window.DASHBOARD_DATA = {
+    chart: {{ chart | tojson }},
+    meta: {{ meta | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
