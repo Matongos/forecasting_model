@@ -5,7 +5,8 @@ import io
 
 from flask import Flask, Response, render_template
 
-from demo_data import build_dashboard_data, build_drift_data, build_reports_data
+# Use real pipeline outputs instead of demo data so the UI reflects actual results.
+from real_data import build_dashboard_data, build_drift_data, build_reports_data
 
 app = Flask(__name__)
 
